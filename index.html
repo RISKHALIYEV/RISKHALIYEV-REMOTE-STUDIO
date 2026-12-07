@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0a0b">
+<title>RISKHALIYEV REMOTE STUDIO</title>
+<style>
+:root{--bg:#0a0a0b;--card:#141416;--card2:#1c1c20;--line:#2a2a2f;--gold:#d4af37;--gold2:#f2d675;--txt:#ececec;--mut:#8b8b93;--ok:#3ddc84;--bad:#ff5a5f;--warn:#ffb020;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+#app{display:flex;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:.16em;font-size:12px;color:var(--gold)}.brand small{display:block;color:var(--mut);letter-spacing:.2em;font-weight:500;font-size:9px}
+.pill{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.pill.online .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}.pill.wait .dot{background:var(--warn);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px;-webkit-overflow-scrolling:touch}
+.page{display:none;animation:fade .25s}.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:18px 0 8px}h2:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.stat b{display:block;font-size:11px;color:var(--mut);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.stat span{display:block;margin-top:3px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-weight:600;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.96)}.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;border:0}
+.btn.on{border-color:var(--gold);color:var(--gold)}.btn.rec.on{background:var(--bad);color:#fff;border-color:var(--bad)}.btn.sm{min-height:40px;font-size:13px}
+.btn:disabled{opacity:.4}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=password],input[type=number],select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px}
+input[type=range]{width:100%;accent-color:var(--gold);height:34px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.row>.fix{flex:0 0 auto}
+output{color:var(--gold);font-variant-numeric:tabular-nums;min-width:44px;text-align:right;flex:0 0 auto}
+.list>div{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)}.list>div span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list>div.sel span{color:var(--gold)}
+.list{max-height:260px;overflow:auto}
+.hint{color:var(--mut);font-size:13px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:9px 0 8px;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold)}
+.view{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line)}
+.view canvas{width:100%;height:100%;object-fit:contain;display:block;touch-action:none}
+.view .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:16px;pointer-events:none}
+.view .tag{position:absolute;top:8px;left:8px;font-size:11px;background:#000a;padding:3px 8px;border-radius:8px;color:var(--gold2);pointer-events:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chips .btn{flex:1;min-height:40px;padding:0 6px;font-size:13px}
+.tl{display:flex;align-items:center;gap:8px;margin:8px 0}.tl .btn{flex:0 0 46px;padding:0;min-height:44px}.tl input{flex:1}
+.pads{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:10px}
+.pad{position:relative;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#1d1d21,#111114);border:1px solid var(--line);touch-action:none;flex:0 0 auto}
+.pad.v{width:64px;border-radius:32px}
+.pad i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 4px 14px #0008;pointer-events:none}
+.pad b{position:absolute;bottom:-18px;width:100%;text-align:center;font-size:10px;color:var(--mut);letter-spacing:.1em;font-weight:500}
+.padwrap{padding-bottom:20px}
+.toasts{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:50;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#222226;border:1px solid var(--line);border-left:4px solid var(--gold);padding:10px 14px;border-radius:12px;animation:fade .2s;box-shadow:0 6px 20px #000a}.toast.err{border-left-color:var(--bad)}.toast.ok{border-left-color:var(--ok)}
+#modal{position:fixed;inset:0;background:#000b;z-index:60;display:flex;align-items:flex-end}#modal[hidden]{display:none}
+#modal .card{width:100%;margin:0;border-radius:20px 20px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes sp{to{transform:rotate(360deg)}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu .btn{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+/* landscape: full-screen viewport with overlay controls */
+@media (orientation:landscape) and (max-height:520px){
+ body[data-page=viewport] header,body[data-page=viewport] nav{display:none}
+ body[data-page=viewport] main{padding:0;overflow:hidden}
+ body[data-page=viewport] #p-viewport{height:100%;position:relative}
+ body[data-page=viewport] .view{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;border:0}
+ body[data-page=viewport] .chips{position:absolute;top:6px;left:50%;transform:translateX(-50%);margin:0;z-index:3;width:60%}
+ body[data-page=viewport] .tl{position:absolute;left:25%;right:25%;bottom:6px;margin:0;z-index:3;background:#000a;border-radius:14px;padding:4px 8px}
+ body[data-page=viewport] .pads{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;margin:0}
+ body[data-page=viewport] .pad{opacity:.75;width:120px;height:120px}body[data-page=viewport] .pad.v{width:60px}
+ body[data-page=viewport] .padwrap{padding-bottom:0}body[data-page=viewport] .pad b{display:none}
+ body[data-page=viewport] #p-viewport>.hide-l{display:none}
+}
+</style>
+</head>
+<body data-page="dashboard">
+<div id="app">
+<header>
+ <div class="brand">RISKHALIYEV<small>REMOTE STUDIO</small></div>
+ <div class="pill" id="pill"><span class="dot"></span><span id="pillt">Offline</span></div>
+</header>
+<main>
+ <!-- DASHBOARD -->
+ <section class="page on" id="p-dashboard">
+  <div class="card">
+   <div style="font-size:18px;font-weight:700" id="dtitle">Not connected</div>
+   <div class="hint" id="dsub" style="margin:4px 0 12px">Pair your phone with the Windows bridge to start.</div>
+   <div class="row"><button class="btn gold" data-act="connect-main" id="dmain">Connect</button><button class="btn" data-go="viewport">Live viewport</button></div>
+  </div>
+  <div class="grid">
+   <div class="stat"><b>Blender</b><span id="d-blender">—</span></div>
+   <div class="stat"><b>Link quality</b><span id="d-q">—</span></div>
+   <div class="stat"><b>Project</b><span data-k="project">—</span></div>
+   <div class="stat"><b>Scene</b><span data-k="scene">—</span></div>
+   <div class="stat"><b>Camera</b><span data-k="camera">—</span></div>
+   <div class="stat"><b>Frame</b><span data-k="frame">—</span></div>
+  </div>
+  <h2>Quick actions</h2>
+  <div class="grid"><button class="btn" data-go="camera">Camera controller</button><button class="btn" data-go="animation">Animation studio</button><button class="btn" data-go="presets">Camera presets</button><button class="btn" data-cmd='{"cmd":"save"}'>Save project</button></div>
+ </section>
+
+ <!-- CONNECTION -->
+ <section class="page" id="p-connect">
+  <h2>Device connection</h2>
+  <div class="card">
+   <label>Bridge address</label><input type="text" id="c-url" placeholder="https://xxxx.trycloudflare.com  or  192.168.1.20:8765" autocapitalize="off" autocomplete="off" spellcheck="false">
+   <label>Pairing key</label><input type="password" id="c-key" placeholder="Scan the QR code on your PC" autocomplete="off">
+   <div class="row" style="margin-top:14px"><button class="btn gold" data-act="connect">Connect</button><button class="btn" data-act="disconnect">Disconnect</button></div>
+   <div class="hint" id="c-status" style="margin-top:10px">Offline</div>
+  </div>
+  <div class="card hint">
+   <b style="color:var(--txt)">Local mode (same Wi-Fi):</b> start the bridge on your PC, scan the first QR code with the phone camera.<br><br>
+   <b style="color:var(--txt)">Remote mode (internet):</b> scan the second QR code (https link). The key stays on your devices; it is never part of this public page.<br><br>
+   The PC and Blender must be running.
+  </div>
+ </section>
+
+ <!-- VIEWPORT -->
+ <section class="page" id="p-viewport">
+  <div class="view"><canvas class="view-cv" id="cv"></canvas><div class="ph" id="ph"><span><span class="spin"></span>Waiting for video…</span></div><div class="tag" id="vtag">—</div></div>
+  <div class="chips">
+   <button class="btn" data-lens="24">24</button><button class="btn" data-lens="35">35</button><button class="btn" data-lens="50">50</button><button class="btn" data-lens="85">85</button><button class="btn" data-lens="135">135</button>
+   <button class="btn" data-act="fs">⤢</button>
+  </div>
+  <div class="tl"><button class="btn" data-cmd='{"cmd":"frame","step":-1}'>◀</button><button class="btn" data-act="playtoggle" id="v-play">▶</button><button class="btn" data-cmd='{"cmd":"frame","step":1}'>▶</button><input type="range" class="tl-range" min="1" max="250" value="1"><button class="btn rec" data-act="rectoggle">●</button></div>
+  <div class="pads padwrap"><div class="pad" data-pad="move"><i></i><b>MOVE</b></div><div class="pad v" data-pad="updown"><i></i><b>UP/DOWN</b></div><div class="pad" data-pad="look"><i></i><b>LOOK</b></div></div>
+  <div class="hint hide-l" style="margin-top:6px">Drag on the video to look around.</div>
+ </section>
+
+ <!-- CAMERA -->
+ <section class="page" id="p-camera">
+  <div class="view" style="aspect-ratio:21/9"><canvas class="view-cv"></canvas></div>
+  <div class="pads padwrap"><div class="pad" data-pad="move"><i></i><b>MOVE</b></div><div class="pad v" data-pad="updown"><i></i><b>UP/DOWN</b></div><div class="pad" data-pad="look"><i></i><b>LOOK</b></div></div>
+  <h2>Orientation</h2>
+  <div class="grid3">
+   <button class="btn sm" data-cmd='{"cmd":"rotate","axis":"x","deg":15}'>Pitch +15°</button><button class="btn sm" data-cmd='{"cmd":"rotate","axis":"z","deg":15}'>Yaw +15°</button><button class="btn sm" data-cmd='{"cmd":"rotate","axis":"y","deg":15}'>Roll +15°</button>
+   <button class="btn sm" data-cmd='{"cmd":"rotate","axis":"x","deg":-15}'>Pitch −15°</button><button class="btn sm" data-cmd='{"cmd":"rotate","axis":"z","deg":-15}'>Yaw −15°</button><button class="btn sm" data-cmd='{"cmd":"rotate","axis":"y","deg":-15}'>Roll −15°</button>
+   <button class="btn sm" data-cmd='{"cmd":"rotate","axis":"z","deg":180}'>Turn 180°</button><button class="btn sm" data-cmd='{"cmd":"rotate","axis":"z","deg":90}'>Turn 90°</button><button class="btn sm" data-cmd='{"cmd":"rotate","axis":"z","deg":-90}'>Turn −90°</button>
+  </div>
+  <h2>Lens &amp; motion</h2>
+  <div class="card">
+   <label>Focal length (mm)</label><div class="row"><input type="range" min="10" max="200" step="1" data-send="set_cam:lens"><output>50</output></div>
+   <label>Movement speed (m/s)</label><div class="row"><input type="range" min="0.1" max="30" step="0.1" data-send="set_cam:speed"><output>3</output></div>
+   <label>Rotation sensitivity (°/s)</label><div class="row"><input type="range" min="10" max="240" step="5" data-send="set_cam:sens"><output>90</output></div>
+   <label>Smoothing</label><div class="row"><input type="range" min="0" max="0.95" step="0.05" data-send="set_cam:smooth"><output>0.6</output></div>
+  </div>
+  <div class="grid"><button class="btn" data-act="lock" id="b-lock">Camera lock</button><button class="btn" data-cmd='{"cmd":"cam_reset"}'>Reset camera</button><button class="btn" data-cmd='{"cmd":"focus"}'>Focus selected</button><button class="btn" data-cmd='{"cmd":"key_add"}'>+ Keyframe</button></div>
+ </section>
+
+ <!-- ANIMATION -->
+ <section class="page" id="p-animation">
+  <h2>Animation studio</h2>
+  <div class="card">
+   <div style="font-size:20px;margin-bottom:6px">Frame <b class="tl-label" style="color:var(--gold)">1</b></div>
+   <input type="range" class="tl-range" min="1" max="250" value="1" style="width:100%">
+   <div class="grid3" style="margin-top:8px"><button class="btn" data-cmd='{"cmd":"frame","step":-1}'>◀ Frame</button><button class="btn gold" data-act="playtoggle" id="a-play">▶ Play</button><button class="btn" data-cmd='{"cmd":"frame","step":1}'>Frame ▶</button></div>
+  </div>
+  <div class="grid3">
+   <div><label>Start</label><input type="number" id="a-start" inputmode="numeric"></div><div><label>End</label><input type="number" id="a-end" inputmode="numeric"></div><div><label>FPS</label><input type="number" id="a-fps" inputmode="numeric"></div>
+  </div>
+  <button class="btn sm" style="width:100%;margin-top:10px" data-act="range">Apply range &amp; FPS</button>
+  <h2>Keyframes</h2>
+  <div class="grid"><button class="btn" data-cmd='{"cmd":"key_add"}'>+ Add keyframe</button><button class="btn" data-cmd='{"cmd":"key_delete"}'>− Delete keyframe</button></div>
+  <h2>Record camera movement</h2>
+  <div class="grid"><button class="btn rec" data-act="rectoggle" id="a-rec">● Record</button><button class="btn" data-cmd='{"cmd":"preview"}'>▶ Preview</button></div>
+  <p class="hint">Record plays the timeline in real time and keys the camera each frame while you fly it with the pads (Viewport or Camera page). Stop ends the take.</p>
+  <button class="btn gold" style="width:100%" data-cmd='{"cmd":"save"}'>Save animation into the Blender project</button>
+ </section>
+
+ <!-- SCENE -->
+ <section class="page" id="p-scene">
+  <h2>Scene manager</h2>
+  <div class="grid">
+   <div class="stat"><b>Project</b><span data-k="project">—</span></div><div class="stat"><b>Scene</b><span data-k="scene">—</span></div>
+   <div class="stat"><b>Active camera</b><span data-k="camera">—</span></div><div class="stat"><b>Selected</b><span data-k="selected">—</span></div>
+   <div class="stat"><b>Objects</b><span data-k="objects">—</span></div><div class="stat"><b>Resolution</b><span data-k="res">—</span></div>
+   <div class="stat"><b>Camera position</b><span data-k="loc">—</span></div><div class="stat"><b>Camera rotation °</b><span data-k="rot">—</span></div>
+   <div class="stat"><b>Frame</b><span data-k="frame">—</span></div><div class="stat"><b>Focal length</b><span data-k="lens">—</span></div>
+  </div>
+  <label>Switch scene</label><select id="s-scene"></select>
+  <label>Switch camera</label><select id="s-cam"></select>
+  <div class="grid" style="margin-top:12px"><button class="btn" data-cmd='{"cmd":"scene_info"}'>Refresh</button><button class="btn gold" data-cmd='{"cmd":"save"}'>Save project</button></div>
+  <h2>Select object</h2>
+  <input type="text" id="s-filter" placeholder="Filter objects…" autocomplete="off">
+  <div class="list card" id="s-objs" style="margin-top:8px"></div>
+ </section>
+
+ <!-- PRESETS -->
+ <section class="page" id="p-presets">
+  <h2>Standard views</h2>
+  <div class="grid3">
+   <button class="btn" data-cmd='{"cmd":"view","name":"front"}'>Front</button><button class="btn" data-cmd='{"cmd":"view","name":"back"}'>Back</button><button class="btn" data-cmd='{"cmd":"view","name":"top"}'>Top</button>
+   <button class="btn" data-cmd='{"cmd":"view","name":"left"}'>Left</button><button class="btn" data-cmd='{"cmd":"view","name":"right"}'>Right</button><button class="btn" data-cmd='{"cmd":"view","name":"bottom"}'>Bottom</button>
+  </div>
+  <h2>Custom presets</h2>
+  <button class="btn gold" style="width:100%" data-act="preset-save">+ Save current camera as preset</button>
+  <div class="list card" id="pr-list" style="margin-top:10px"></div>
+ </section>
+
+ <!-- SETTINGS -->
+ <section class="page" id="p-settings">
+  <h2>Video stream</h2>
+  <div class="card">
+   <label>Resolution (width)</label><select data-send="stream:width"><option value="480">480 px – fastest</option><option value="720">720 px</option><option value="960">960 px</option><option value="1280">1280 px – sharpest</option></select>
+   <label>Frames per second</label><select data-send="stream:fps"><option>5</option><option>10</option><option>15</option><option>24</option><option>30</option></select>
+   <label>JPEG quality</label><div class="row"><input type="range" min="30" max="95" step="5" data-send="stream:quality"><output>70</output></div>
+   <label>View source</label><select data-send="stream:mode"><option value="camera">Camera view</option><option value="viewport">Blender viewport</option></select>
+   <label>Shading</label><select data-send="stream:shading"><option value="solid">Solid</option><option value="material">Material preview</option><option value="rendered">Rendered</option></select>
+   <button class="btn" style="width:100%;margin-top:12px" data-act="pause" id="b-pause">Pause video</button>
+  </div>
+  <h2>Controls</h2>
+  <div class="card"><div class="row"><span>Invert drag-to-look (vertical)</span><input class="fix" type="checkbox" id="o-inv" style="width:28px;height:28px;accent-color:#d4af37"></div></div>
+  <h2>Pairing</h2>
+  <button class="btn" style="width:100%" data-act="forget">Forget this PC (remove saved key)</button>
+  <p class="hint">RISKHALIYEV REMOTE STUDIO 1.0 · no ads · no tracking · camera control only, no remote code.</p>
+ </section>
+
+ <!-- MENU -->
+ <section class="page" id="p-menu">
+  <h2>More</h2>
+  <div class="menu">
+   <button class="btn" data-go="connect">Device connection</button><button class="btn" data-go="scene">Scene manager</button>
+   <button class="btn" data-go="presets">Camera presets</button><button class="btn" data-go="settings">Settings</button>
+  </div>
+ </section>
+</main>
+<nav>
+ <button data-go="dashboard" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
+ <button data-go="viewport"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Viewport</button>
+ <button data-go="camera"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/></svg>Camera</button>
+ <button data-go="animation"><svg viewBox="0 0 24 24"><path d="M4 18V6M4 12h16M9 8v8M15 6v12M20 9v6"/></svg>Animate</button>
+ <button data-go="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
+</nav>
+</div>
+<div class="toasts" id="toasts"></div>
+<div id="modal" hidden><div class="card"><div id="mt" style="font-weight:700;margin-bottom:8px"></div><input type="text" id="mi" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn" id="mno">Cancel</button><button class="btn gold" id="mok">OK</button></div></div></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const S={ws:null,conn:"off",blender:false,st:{},rtt:null,fps:0,frames:0,want:false,tries:0,rt:null,bmp:null,page:"dashboard",userPaused:false,sentPaused:null,authFailed:false,pingT:null};
+let cfg={};try{cfg=JSON.parse(localStorage.getItem("rrs")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("rrs",JSON.stringify(cfg))}catch(e){}};
+const bridgeHosted=/^https?:$/.test(location.protocol)&&!/github\.io$/i.test(location.hostname);
+
+/* ---- boot: read pairing info from the QR link, then scrub it from the address bar ---- */
+(function(){const h=new URLSearchParams(location.hash.slice(1));
+ if(h.get("t"))cfg.token=h.get("t");if(h.get("u"))cfg.url=h.get("u");
+ if(bridgeHosted)cfg.url=location.origin;
+ if(location.hash)history.replaceState(null,"",location.pathname+location.search);save()})();
+
+/* ---- helpers ---- */
+function toast(m,t){const d=document.createElement("div");d.className="toast "+(t||"");d.textContent=m;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),3800)}
+function thr(fn,ms){let t=0,p=null;return(...a)=>{const n=Date.now();clearTimeout(p);if(n-t>=ms){t=n;fn(...a)}else p=setTimeout(()=>{t=Date.now();fn(...a)},ms)}}
+function send(o){if(S.ws&&S.ws.readyState===1&&S.conn==="online"){S.ws.send(JSON.stringify(o));return true}toast("Not connected","err");return false}
+function wsUrl(u){u=(u||"").trim().replace(/\/+$/,"");if(!u)return"";if(!/^[a-z]+:\/\//i.test(u))u=(/^(\d{1,3}\.){3}\d+|^localhost/i.test(u)?"ws://":"wss://")+u;u=u.replace(/^http/i,"ws");return u.replace(/\/ws$/,"")+"/ws"}
+function ask(title,val){return new Promise(r=>{const m=$("#modal");$("#mt").textContent=title;const i=$("#mi");i.value=val||"";m.hidden=false;setTimeout(()=>i.focus(),50);
+ const done=v=>{m.hidden=true;$("#mok").onclick=$("#mno").onclick=null;r(v)};$("#mok").onclick=()=>done(i.value.trim()||null);$("#mno").onclick=()=>done(null);i.onkeydown=e=>{if(e.key==="Enter")done(i.value.trim()||null)}})}
+const NAME=/^[\p{L}\p{N}_ .\-()\[\]]{1,100}$/u;
+
+/* ---- connection ---- */
+function setConn(c){S.conn=c;const p=$("#pill");p.className="pill "+(c==="online"?"online":c==="off"?"":"wait");
+ $("#pillt").textContent={off:"Offline",connecting:"Connecting…",reconnecting:"Reconnecting…",online:S.blender?"Blender online":"Bridge online"}[c];
+ $("#c-status").innerHTML=c==="online"?(S.blender?"Connected to Blender":"Connected to bridge – waiting for Blender"):c==="off"?"Offline":'<span class="spin"></span>'+$("#pillt").textContent;
+ renderDash();applyStream()}
+function connect(){
+ if(!cfg.url||!cfg.token){toast("Enter bridge address and pairing key","err");go("connect");return}
+ const u=wsUrl(cfg.url);
+ if(location.protocol==="https:"&&u.startsWith("ws://")){toast("This page is https – use the Internet (https) QR code, or open the local link from the PC QR code","err");return}
+ clearTimeout(S.rt);S.want=true;S.authFailed=false;if(S.ws){try{S.ws.onclose=null;S.ws.close()}catch(e){}}
+ setConn(S.tries?"reconnecting":"connecting");
+ let ws;try{ws=new WebSocket(u)}catch(e){toast("Invalid address","err");setConn("off");return}
+ S.ws=ws;ws.binaryType="blob";
+ ws.onopen=()=>ws.send(JSON.stringify({cmd:"auth",token:cfg.token}));
+ ws.onmessage=onMsg;ws.onerror=()=>{};
+ ws.onclose=()=>{if(S.ws!==ws)return;S.ws=null;S.blender=false;clearInterval(S.pingT);S.rtt=null;
+  if(S.want&&!S.authFailed){const d=Math.min(1000*Math.pow(1.6,S.tries++),15000);S.rt=setTimeout(connect,d);setConn("reconnecting")}else setConn("off")}}
+function disconnect(){S.want=false;clearTimeout(S.rt);S.tries=0;if(S.ws){S.ws.close()}setConn("off")}
+function onMsg(e){
+ if(typeof e.data!=="string"){createImageBitmap(e.data).then(b=>{if(S.bmp)S.bmp.close();S.bmp=b;S.frames++;draw()}).catch(()=>{});return}
+ let m;try{m=JSON.parse(e.data)}catch(x){return}
+ switch(m.type){
+  case"hello":S.tries=0;S.blender=!!m.blender;S.sentPaused=null;setConn("online");clearInterval(S.pingT);S.pingT=setInterval(()=>{if(S.ws&&S.ws.readyState===1)S.ws.send(JSON.stringify({cmd:"ping",t:Date.now()}))},2000);break;
+  case"auth_failed":S.authFailed=true;S.want=false;toast("Wrong pairing key – scan the QR code again","err");break;
+  case"bridge":S.blender=!!m.blender;setConn("online");if(m.blender)S.sentPaused=null,applyStream();break;
+  case"state":{const was=S.blender;S.blender=true;S.st=m;if(!was)setConn("online");render();break}
+  case"pong":S.rtt=Date.now()-m.t;renderDash();break;
+  case"notice":toast(m.text,"ok");break;
+  case"error":toast(m.error,"err");break}}
+setInterval(()=>{S.fps=S.frames;S.frames=0;renderDash()},1000);
+
+/* ---- video ---- */
+function draw(){const b=S.bmp;if(!b)return;$("#ph").style.display="none";
+ $$("canvas.view-cv").forEach(c=>{if(!c.offsetParent)return;if(c.width!==b.width||c.height!==b.height){c.width=b.width;c.height=b.height}c.getContext("2d").drawImage(b,0,0)})}
+function wantStream(){return S.page==="viewport"||S.page==="camera"}
+function applyStream(){if(S.conn!=="online")return;const p=S.userPaused||!wantStream();if(S.sentPaused!==p&&S.ws.readyState===1){S.sentPaused=p;S.ws.send(JSON.stringify({cmd:"stream",paused:p}))}}
+function quality(){if(S.conn!=="online")return"—";if(S.st.stream&&S.st.stream.paused)return"Paused";if(S.rtt==null)return"…";if(S.rtt<120&&S.fps>=8)return"Excellent";if(S.rtt<300&&S.fps>=3)return"Good";return S.fps?"Weak":"No video"}
+
+/* ---- navigation ---- */
+function go(p){S.page=p;document.body.dataset.page=p;$$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
+ $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===p||(p==="connect"||p==="scene"||p==="presets"||p==="settings")&&b.dataset.go==="menu"));
+ $("main").scrollTop=0;applyStream();draw();if(p==="viewport"&&navigator.wakeLock)navigator.wakeLock.request("screen").catch(()=>{})}
+
+/* ---- rendering of Blender state ---- */
+function setOpts(sel,list,cur){const k=list.join("|");if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML="";list.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=n;sel.appendChild(o)})}if(cur!=null&&document.activeElement!==sel)sel.value=cur}
+function render(){const st=S.st,v={project:st.project,scene:st.scene,camera:st.camera,selected:st.selected,objects:st.object_count,res:st.resolution&&st.resolution.join("×"),frame:st.frame,
+  loc:st.cam_loc&&st.cam_loc.join(", "),rot:st.cam_rot&&st.cam_rot.join(", "),lens:st.lens!=null?st.lens+" mm":null};
+ $$("[data-k]").forEach(e=>{if(e.tagName==="SPAN"||e.tagName==="DIV")e.textContent=v[e.dataset.k]!=null?v[e.dataset.k]:"—"});
+ $$(".tl-range").forEach(r=>{if(r.dataset.drag)return;r.min=st.start;r.max=st.end;r.value=st.frame});
+ $$(".tl-label").forEach(l=>l.textContent=st.frame+"  ("+st.start+"–"+st.end+")");
+ $$('[data-act="playtoggle"]').forEach(b=>b.textContent=(b.id==="a-play"?(st.playing?"⏸ Pause":"▶ Play"):(st.playing?"⏸":"▶")));
+ $$('[data-act="rectoggle"]').forEach(b=>{b.classList.toggle("on",!!st.recording);if(b.id==="a-rec")b.textContent=st.recording?"■ Stop":"● Record"});
+ $("#b-lock").classList.toggle("on",!!st.locked);$("#b-lock").textContent=st.locked?"Camera locked":"Camera lock";
+ const f=(id,val)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=val};f("#a-start",st.start);f("#a-end",st.end);f("#a-fps",st.fps);
+ setOpts($("#s-scene"),st.scenes||[],st.scene);setOpts($("#s-cam"),st.cameras||[],st.camera);
+ $$("[data-send]").forEach(el=>{if(el.dataset.drag||document.activeElement===el)return;const[c,k]=el.dataset.send.split(":");let val=c==="stream"?(st.stream||{})[k]:st[k];if(val==null)return;el.value=val;const o=el.parentElement.querySelector("output");if(o)o.textContent=val});
+ $("#vtag").textContent=(st.camera||"")+" · "+(st.lens!=null?st.lens+" mm":"");
+ $("#b-pause").textContent=S.userPaused?"Resume video":"Pause video";
+ renderObjs();renderPresets();renderDash()}
+function renderObjs(){const q=$("#s-filter").value.toLowerCase(),box=$("#s-objs");box.innerHTML="";
+ (S.st.objects||[]).filter(n=>n.toLowerCase().includes(q)).slice(0,80).forEach(n=>{const d=document.createElement("div");if(n===S.st.selected)d.className="sel";d.innerHTML="<span></span><button class='btn sm'>Select</button>";d.firstChild.textContent=n;d.lastChild.onclick=()=>send({cmd:"select_object",name:n});box.appendChild(d)});
+ if(!box.children.length)box.innerHTML="<div class='hint'>No objects</div>"}
+function renderPresets(){const box=$("#pr-list");box.innerHTML="";(S.st.presets||[]).forEach(n=>{const d=document.createElement("div");d.innerHTML="<span></span><button class='btn sm'>Go</button><button class='btn sm'>Rename</button><button class='btn sm'>✕</button>";d.children[0].textContent=n;
+ d.children[1].onclick=()=>send({cmd:"preset_apply",name:n});
+ d.children[2].onclick=async()=>{const nn=await ask("Rename preset",n);if(!nn)return;if(!NAME.test(nn))return toast("Invalid name","err");send({cmd:"preset_rename",name:n,new_name:nn})};
+ d.children[3].onclick=()=>{if(confirm("Delete preset “"+n+"”?"))send({cmd:"preset_delete",name:n})};box.appendChild(d)});
+ if(!box.children.length)box.innerHTML="<div class='hint'>No custom presets yet</div>"}
+function renderDash(){const on=S.conn==="online";
+ $("#dtitle").textContent=on?(S.blender?"Blender connected":"Bridge connected"):S.conn==="off"?"Not connected":"Connecting…";
+ $("#dsub").textContent=on?(S.blender?"Everything is ready.":"Open Blender on the PC – the add-on starts automatically."):"Pair your phone with the Windows bridge to start.";
+ $("#dmain").textContent=on?"Disconnect":(S.conn==="off"?"Connect":"Cancel");
+ $("#d-blender").textContent=on?(S.blender?"Online":"Not found"):"—";
+ $("#d-q").textContent=quality()+(on&&S.rtt!=null?" · "+S.rtt+" ms · "+S.fps+" fps":"");
+ $("#vtag").style.display=S.bmp?"":"none"}
+
+/* ---- joysticks ---- */
+const D={move:[0,0],updown:0,look:[0,0],roll:0};
+function pad(el){const knob=el.querySelector("i"),kind=el.dataset.pad,v=el.classList.contains("v");let id=null;
+ function upd(e){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=Math.min(r.width,r.height)/2-6;
+  let dx=v?0:(e.clientX-cx)/rad,dy=(e.clientY-cy)/rad;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+  knob.style.transform="translate("+dx*rad+"px,"+dy*rad+"px)";set(dx,-dy)}
+ function set(x,y){if(kind==="move")D.move=[x,y];else if(kind==="look")D.look=[x,y];else D.updown=y}
+ el.addEventListener("pointerdown",e=>{id=e.pointerId;el.setPointerCapture(id);e.preventDefault();upd(e)});
+ el.addEventListener("pointermove",e=>{if(e.pointerId===id)upd(e)});
+ const end=e=>{if(e.pointerId!==id)return;id=null;knob.style.transform="";set(0,0)};
+ el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end)}
+$$("[data-pad]").forEach(pad);
+let lastZero=true;
+setInterval(()=>{const z=!D.move[0]&&!D.move[1]&&!D.look[0]&&!D.look[1]&&!D.updown&&!D.roll;if(z&&lastZero)return;
+ const r=a=>Math.round(a*1000)/1000;if(S.conn==="online")S.ws.send(JSON.stringify({cmd:"drive",move:D.move.map(r),look:D.look.map(r),updown:r(D.updown),roll:r(D.roll)}));lastZero=z},50);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){D.move=[0,0];D.look=[0,0];D.updown=0}});
+
+/* drag-to-look on the video */
+(function(){const cv=$("#cv");let id=null,lx=0,ly=0,ax=0,ay=0;
+ const flush=thr(()=>{if(!ax&&!ay)return;send({cmd:"look_delta",dx:ax,dy:ay*($("#o-inv").checked?-1:1)});ax=ay=0},50);
+ cv.addEventListener("pointerdown",e=>{id=e.pointerId;cv.setPointerCapture(id);lx=e.clientX;ly=e.clientY});
+ cv.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;ax+=e.clientX-lx;ay+=e.clientY-ly;lx=e.clientX;ly=e.clientY;flush()});
+ const end=e=>{if(e.pointerId===id){id=null;flush()}};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end)})();
+
+/* ---- generic controls ---- */
+document.addEventListener("click",async e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.go)return go(t.dataset.go);
+ if(t.dataset.cmd)return void send(JSON.parse(t.dataset.cmd));
+ if(t.dataset.lens)return void send({cmd:"set_cam",lens:+t.dataset.lens});
+ const st=S.st;
+ switch(t.dataset.act){
+  case"connect":cfg.url=$("#c-url").value.trim();cfg.token=$("#c-key").value.trim();save();S.tries=0;connect();break;
+  case"connect-main":S.conn==="online"?disconnect():S.conn==="off"?(S.tries=0,connect()):disconnect();break;
+  case"disconnect":disconnect();break;
+  case"playtoggle":send({cmd:st.playing?"pause":"play"});break;
+  case"rectoggle":send({cmd:st.recording?"rec_stop":"rec_start"});break;
+  case"lock":send({cmd:"set_cam",locked:!st.locked});break;
+  case"range":send({cmd:"anim_range",start:+$("#a-start").value,end:+$("#a-end").value,fps:+$("#a-fps").value});break;
+  case"pause":S.userPaused=!S.userPaused;S.sentPaused=null;applyStream();$("#b-pause").textContent=S.userPaused?"Resume video":"Pause video";break;
+  case"fs":document.fullscreenElement?document.exitFullscreen():$(".view").requestFullscreen&&$(".view").requestFullscreen().catch(()=>{});break;
+  case"preset-save":{const n=await ask("Preset name","Preset "+(((st.presets||[]).length)+1));if(!n)break;if(!NAME.test(n)){toast("Invalid name","err");break}send({cmd:"preset_save",name:n});break}
+  case"forget":disconnect();cfg.token="";cfg.url=bridgeHosted?location.origin:"";save();$("#c-key").value="";$("#c-url").value=cfg.url;toast("Pairing removed","ok");break}});
+$$("input[type=range][data-send]").forEach(el=>{const[c,k]=el.dataset.send.split(":"),o=el.parentElement.querySelector("output");
+ const go_=thr(()=>send({cmd:c,[k]:+el.value}),80);
+ el.addEventListener("pointerdown",()=>el.dataset.drag=1);el.addEventListener("pointerup",()=>{delete el.dataset.drag});el.addEventListener("pointercancel",()=>{delete el.dataset.drag});
+ el.addEventListener("input",()=>{if(o)o.textContent=el.value;go_()})});
+$$("select[data-send]").forEach(el=>{const[c,k]=el.dataset.send.split(":");el.addEventListener("change",()=>send({cmd:c,[k]:isNaN(+el.value)?el.value:+el.value}))});
+$$(".tl-range").forEach(r=>{const s=thr(()=>send({cmd:"frame",frame:+r.value}),70);
+ r.addEventListener("pointerdown",()=>r.dataset.drag=1);const up=()=>{delete r.dataset.drag};r.addEventListener("pointerup",up);r.addEventListener("pointercancel",up);r.addEventListener("input",s)});
+$("#s-scene").addEventListener("change",e=>send({cmd:"switch_scene",name:e.target.value}));
+$("#s-cam").addEventListener("change",e=>send({cmd:"switch_camera",name:e.target.value}));
+$("#s-filter").addEventListener("input",renderObjs);
+
+/* ---- start ---- */
+$("#c-url").value=cfg.url||"";$("#c-key").value=cfg.token||"";
+if(cfg.url&&cfg.token)connect();else go(bridgeHosted?"connect":"connect");
+setConn(S.conn);
+</script>
+</body>
+</html>
